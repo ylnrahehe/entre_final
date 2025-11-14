@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>/badge.tsx</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" rel="stylesheet"/>
+<style>body{font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; padding:20px; background:#f8fafc} .meta{margin-bottom:12px} pre{padding:16px;border-radius:8px;overflow:auto;background:#fff;border:1px solid #e6edf3} </style>
+</head>
+<body>
+<div class="meta"><strong>Original file:</strong> /badge.tsx</div>
+<pre><code class="language-typescript">import * as React from &quot;react&quot;;
+import { Slot } from &quot;@radix-ui/react-slot@1.1.2&quot;;
+import { cva, type VariantProps } from &quot;class-variance-authority@0.7.1&quot;;
+
+import { cn } from &quot;./utils&quot;;
+
+const badgeVariants = cva(
+  &quot;inline-flex items-center justify-center rounded-md border px-2 py-0.5 text-xs font-medium w-fit whitespace-nowrap shrink-0 [&amp;&gt;svg]:size-3 gap-1 [&amp;&gt;svg]:pointer-events-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive transition-[color,box-shadow] overflow-hidden&quot;,
+  {
+    variants: {
+      variant: {
+        default:
+          &quot;border-transparent bg-primary text-primary-foreground [a&amp;]:hover:bg-primary/90&quot;,
+        secondary:
+          &quot;border-transparent bg-secondary text-secondary-foreground [a&amp;]:hover:bg-secondary/90&quot;,
+        destructive:
+          &quot;border-transparent bg-destructive text-white [a&amp;]:hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60&quot;,
+        outline:
+          &quot;text-foreground [a&amp;]:hover:bg-accent [a&amp;]:hover:text-accent-foreground&quot;,
+      },
+    },
+    defaultVariants: {
+      variant: &quot;default&quot;,
+    },
+  },
+);
+
+function Badge({
+  className,
+  variant,
+  asChild = false,
+  ...props
+}: React.ComponentProps&lt;&quot;span&quot;&gt; &amp;
+  VariantProps&lt;typeof badgeVariants&gt; &amp; { asChild?: boolean }) {
+  const Comp = asChild ? Slot : &quot;span&quot;;
+
+  return (
+    &lt;Comp
+      data-slot=&quot;badge&quot;
+      className={cn(badgeVariants({ variant }), className)}
+      {...props}
+    /&gt;
+  );
+}
+
+export { Badge, badgeVariants };
+</code></pre>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+</body>
+</html>

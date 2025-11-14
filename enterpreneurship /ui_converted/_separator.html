@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>/separator.tsx</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" rel="stylesheet"/>
+<style>body{font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; padding:20px; background:#f8fafc} .meta{margin-bottom:12px} pre{padding:16px;border-radius:8px;overflow:auto;background:#fff;border:1px solid #e6edf3} </style>
+</head>
+<body>
+<div class="meta"><strong>Original file:</strong> /separator.tsx</div>
+<pre><code class="language-typescript">&quot;use client&quot;;
+
+import * as React from &quot;react&quot;;
+import * as SeparatorPrimitive from &quot;@radix-ui/react-separator@1.1.2&quot;;
+
+import { cn } from &quot;./utils&quot;;
+
+function Separator({
+  className,
+  orientation = &quot;horizontal&quot;,
+  decorative = true,
+  ...props
+}: React.ComponentProps&lt;typeof SeparatorPrimitive.Root&gt;) {
+  return (
+    &lt;SeparatorPrimitive.Root
+      data-slot=&quot;separator-root&quot;
+      decorative={decorative}
+      orientation={orientation}
+      className={cn(
+        &quot;bg-border shrink-0 data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-px&quot;,
+        className,
+      )}
+      {...props}
+    /&gt;
+  );
+}
+
+export { Separator };
+</code></pre>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+</body>
+</html>

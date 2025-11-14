@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>/toggle-group.tsx</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" rel="stylesheet"/>
+<style>body{font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; padding:20px; background:#f8fafc} .meta{margin-bottom:12px} pre{padding:16px;border-radius:8px;overflow:auto;background:#fff;border:1px solid #e6edf3} </style>
+</head>
+<body>
+<div class="meta"><strong>Original file:</strong> /toggle-group.tsx</div>
+<pre><code class="language-typescript">&quot;use client&quot;;
+
+import * as React from &quot;react&quot;;
+import * as ToggleGroupPrimitive from &quot;@radix-ui/react-toggle-group@1.1.2&quot;;
+import { type VariantProps } from &quot;class-variance-authority@0.7.1&quot;;
+
+import { cn } from &quot;./utils&quot;;
+import { toggleVariants } from &quot;./toggle&quot;;
+
+const ToggleGroupContext = React.createContext&lt;
+  VariantProps&lt;typeof toggleVariants&gt;
+&gt;({
+  size: &quot;default&quot;,
+  variant: &quot;default&quot;,
+});
+
+function ToggleGroup({
+  className,
+  variant,
+  size,
+  children,
+  ...props
+}: React.ComponentProps&lt;typeof ToggleGroupPrimitive.Root&gt; &amp;
+  VariantProps&lt;typeof toggleVariants&gt;) {
+  return (
+    &lt;ToggleGroupPrimitive.Root
+      data-slot=&quot;toggle-group&quot;
+      data-variant={variant}
+      data-size={size}
+      className={cn(
+        &quot;group/toggle-group flex w-fit items-center rounded-md data-[variant=outline]:shadow-xs&quot;,
+        className,
+      )}
+      {...props}
+    &gt;
+      &lt;ToggleGroupContext.Provider value={{ variant, size }}&gt;
+        {children}
+      &lt;/ToggleGroupContext.Provider&gt;
+    &lt;/ToggleGroupPrimitive.Root&gt;
+  );
+}
+
+function ToggleGroupItem({
+  className,
+  children,
+  variant,
+  size,
+  ...props
+}: React.ComponentProps&lt;typeof ToggleGroupPrimitive.Item&gt; &amp;
+  VariantProps&lt;typeof toggleVariants&gt;) {
+  const context = React.useContext(ToggleGroupContext);
+
+  return (
+    &lt;ToggleGroupPrimitive.Item
+      data-slot=&quot;toggle-group-item&quot;
+      data-variant={context.variant || variant}
+      data-size={context.size || size}
+      className={cn(
+        toggleVariants({
+          variant: context.variant || variant,
+          size: context.size || size,
+        }),
+        &quot;min-w-0 flex-1 shrink-0 rounded-none shadow-none first:rounded-l-md last:rounded-r-md focus:z-10 focus-visible:z-10 data-[variant=outline]:border-l-0 data-[variant=outline]:first:border-l&quot;,
+        className,
+      )}
+      {...props}
+    &gt;
+      {children}
+    &lt;/ToggleGroupPrimitive.Item&gt;
+  );
+}
+
+export { ToggleGroup, ToggleGroupItem };
+</code></pre>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+</body>
+</html>

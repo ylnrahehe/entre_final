@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>/form.tsx</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" rel="stylesheet"/>
+<style>body{font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; padding:20px; background:#f8fafc} .meta{margin-bottom:12px} pre{padding:16px;border-radius:8px;overflow:auto;background:#fff;border:1px solid #e6edf3} </style>
+</head>
+<body>
+<div class="meta"><strong>Original file:</strong> /form.tsx</div>
+<pre><code class="language-typescript">&quot;use client&quot;;
+
+import * as React from &quot;react&quot;;
+import * as LabelPrimitive from &quot;@radix-ui/react-label@2.1.2&quot;;
+import { Slot } from &quot;@radix-ui/react-slot@1.1.2&quot;;
+import {
+  Controller,
+  FormProvider,
+  useFormContext,
+  useFormState,
+  type ControllerProps,
+  type FieldPath,
+  type FieldValues,
+} from &quot;react-hook-form@7.55.0&quot;;
+
+import { cn } from &quot;./utils&quot;;
+import { Label } from &quot;./label&quot;;
+
+const Form = FormProvider;
+
+type FormFieldContextValue&lt;
+  TFieldValues extends FieldValues = FieldValues,
+  TName extends FieldPath&lt;TFieldValues&gt; = FieldPath&lt;TFieldValues&gt;,
+&gt; = {
+  name: TName;
+};
+
+const FormFieldContext = React.createContext&lt;FormFieldContextValue&gt;(
+  {} as FormFieldContextValue,
+);
+
+const FormField = &lt;
+  TFieldValues extends FieldValues = FieldValues,
+  TName extends FieldPath&lt;TFieldValues&gt; = FieldPath&lt;TFieldValues&gt;,
+&gt;({
+  ...props
+}: ControllerProps&lt;TFieldValues, TName&gt;) =&gt; {
+  return (
+    &lt;FormFieldContext.Provider value={{ name: props.name }}&gt;
+      &lt;Controller {...props} /&gt;
+    &lt;/FormFieldContext.Provider&gt;
+  );
+};
+
+const useFormField = () =&gt; {
+  const fieldContext = React.useContext(FormFieldContext);
+  const itemContext = React.useContext(FormItemContext);
+  const { getFieldState } = useFormContext();
+  const formState = useFormState({ name: fieldContext.name });
+  const fieldState = getFieldState(fieldContext.name, formState);
+
+  if (!fieldContext) {
+    throw new Error(&quot;useFormField should be used within &lt;FormField&gt;&quot;);
+  }
+
+  const { id } = itemContext;
+
+  return {
+    id,
+    name: fieldContext.name,
+    formItemId: `${id}-form-item`,
+    formDescriptionId: `${id}-form-item-description`,
+    formMessageId: `${id}-form-item-message`,
+    ...fieldState,
+  };
+};
+
+type FormItemContextValue = {
+  id: string;
+};
+
+const FormItemContext = React.createContext&lt;FormItemContextValue&gt;(
+  {} as FormItemContextValue,
+);
+
+function FormItem({ className, ...props }: React.ComponentProps&lt;&quot;div&quot;&gt;) {
+  const id = React.useId();
+
+  return (
+    &lt;FormItemContext.Provider value={{ id }}&gt;
+      &lt;div
+        data-slot=&quot;form-item&quot;
+        className={cn(&quot;grid gap-2&quot;, className)}
+        {...props}
+      /&gt;
+    &lt;/FormItemContext.Provider&gt;
+  );
+}
+
+function FormLabel({
+  className,
+  ...props
+}: React.ComponentProps&lt;typeof LabelPrimitive.Root&gt;) {
+  const { error, formItemId } = useFormField();
+
+  return (
+    &lt;Label
+      data-slot=&quot;form-label&quot;
+      data-error={!!error}
+      className={cn(&quot;data-[error=true]:text-destructive&quot;, className)}
+      htmlFor={formItemId}
+      {...props}
+    /&gt;
+  );
+}
+
+function FormControl({ ...props }: React.ComponentProps&lt;typeof Slot&gt;) {
+  const { error, formItemId, formDescriptionId, formMessageId } =
+    useFormField();
+
+  return (
+    &lt;Slot
+      data-slot=&quot;form-control&quot;
+      id={formItemId}
+      aria-describedby={
+        !error
+          ? `${formDescriptionId}`
+          : `${formDescriptionId} ${formMessageId}`
+      }
+      aria-invalid={!!error}
+      {...props}
+    /&gt;
+  );
+}
+
+function FormDescription({ className, ...props }: React.ComponentProps&lt;&quot;p&quot;&gt;) {
+  const { formDescriptionId } = useFormField();
+
+  return (
+    &lt;p
+      data-slot=&quot;form-description&quot;
+      id={formDescriptionId}
+      className={cn(&quot;text-muted-foreground text-sm&quot;, className)}
+      {...props}
+    /&gt;
+  );
+}
+
+function FormMessage({ className, ...props }: React.ComponentProps&lt;&quot;p&quot;&gt;) {
+  const { error, formMessageId } = useFormField();
+  const body = error ? String(error?.message ?? &quot;&quot;) : props.children;
+
+  if (!body) {
+    return null;
+  }
+
+  return (
+    &lt;p
+      data-slot=&quot;form-message&quot;
+      id={formMessageId}
+      className={cn(&quot;text-destructive text-sm&quot;, className)}
+      {...props}
+    &gt;
+      {body}
+    &lt;/p&gt;
+  );
+}
+
+export {
+  useFormField,
+  Form,
+  FormItem,
+  FormLabel,
+  FormControl,
+  FormDescription,
+  FormMessage,
+  FormField,
+};
+</code></pre>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+</body>
+</html>

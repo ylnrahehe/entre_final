@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>/pagination.tsx</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" rel="stylesheet"/>
+<style>body{font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; padding:20px; background:#f8fafc} .meta{margin-bottom:12px} pre{padding:16px;border-radius:8px;overflow:auto;background:#fff;border:1px solid #e6edf3} </style>
+</head>
+<body>
+<div class="meta"><strong>Original file:</strong> /pagination.tsx</div>
+<pre><code class="language-typescript">import * as React from &quot;react&quot;;
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  MoreHorizontalIcon,
+} from &quot;lucide-react@0.487.0&quot;;
+
+import { cn } from &quot;./utils&quot;;
+import { Button, buttonVariants } from &quot;./button&quot;;
+
+function Pagination({ className, ...props }: React.ComponentProps&lt;&quot;nav&quot;&gt;) {
+  return (
+    &lt;nav
+      role=&quot;navigation&quot;
+      aria-label=&quot;pagination&quot;
+      data-slot=&quot;pagination&quot;
+      className={cn(&quot;mx-auto flex w-full justify-center&quot;, className)}
+      {...props}
+    /&gt;
+  );
+}
+
+function PaginationContent({
+  className,
+  ...props
+}: React.ComponentProps&lt;&quot;ul&quot;&gt;) {
+  return (
+    &lt;ul
+      data-slot=&quot;pagination-content&quot;
+      className={cn(&quot;flex flex-row items-center gap-1&quot;, className)}
+      {...props}
+    /&gt;
+  );
+}
+
+function PaginationItem({ ...props }: React.ComponentProps&lt;&quot;li&quot;&gt;) {
+  return &lt;li data-slot=&quot;pagination-item&quot; {...props} /&gt;;
+}
+
+type PaginationLinkProps = {
+  isActive?: boolean;
+} &amp; Pick&lt;React.ComponentProps&lt;typeof Button&gt;, &quot;size&quot;&gt; &amp;
+  React.ComponentProps&lt;&quot;a&quot;&gt;;
+
+function PaginationLink({
+  className,
+  isActive,
+  size = &quot;icon&quot;,
+  ...props
+}: PaginationLinkProps) {
+  return (
+    &lt;a
+      aria-current={isActive ? &quot;page&quot; : undefined}
+      data-slot=&quot;pagination-link&quot;
+      data-active={isActive}
+      className={cn(
+        buttonVariants({
+          variant: isActive ? &quot;outline&quot; : &quot;ghost&quot;,
+          size,
+        }),
+        className,
+      )}
+      {...props}
+    /&gt;
+  );
+}
+
+function PaginationPrevious({
+  className,
+  ...props
+}: React.ComponentProps&lt;typeof PaginationLink&gt;) {
+  return (
+    &lt;PaginationLink
+      aria-label=&quot;Go to previous page&quot;
+      size=&quot;default&quot;
+      className={cn(&quot;gap-1 px-2.5 sm:pl-2.5&quot;, className)}
+      {...props}
+    &gt;
+      &lt;ChevronLeftIcon /&gt;
+      &lt;span className=&quot;hidden sm:block&quot;&gt;Previous&lt;/span&gt;
+    &lt;/PaginationLink&gt;
+  );
+}
+
+function PaginationNext({
+  className,
+  ...props
+}: React.ComponentProps&lt;typeof PaginationLink&gt;) {
+  return (
+    &lt;PaginationLink
+      aria-label=&quot;Go to next page&quot;
+      size=&quot;default&quot;
+      className={cn(&quot;gap-1 px-2.5 sm:pr-2.5&quot;, className)}
+      {...props}
+    &gt;
+      &lt;span className=&quot;hidden sm:block&quot;&gt;Next&lt;/span&gt;
+      &lt;ChevronRightIcon /&gt;
+    &lt;/PaginationLink&gt;
+  );
+}
+
+function PaginationEllipsis({
+  className,
+  ...props
+}: React.ComponentProps&lt;&quot;span&quot;&gt;) {
+  return (
+    &lt;span
+      aria-hidden
+      data-slot=&quot;pagination-ellipsis&quot;
+      className={cn(&quot;flex size-9 items-center justify-center&quot;, className)}
+      {...props}
+    &gt;
+      &lt;MoreHorizontalIcon className=&quot;size-4&quot; /&gt;
+      &lt;span className=&quot;sr-only&quot;&gt;More pages&lt;/span&gt;
+    &lt;/span&gt;
+  );
+}
+
+export {
+  Pagination,
+  PaginationContent,
+  PaginationLink,
+  PaginationItem,
+  PaginationPrevious,
+  PaginationNext,
+  PaginationEllipsis,
+};
+</code></pre>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+</body>
+</html>

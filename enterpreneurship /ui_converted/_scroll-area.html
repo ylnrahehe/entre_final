@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>/scroll-area.tsx</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" rel="stylesheet"/>
+<style>body{font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; padding:20px; background:#f8fafc} .meta{margin-bottom:12px} pre{padding:16px;border-radius:8px;overflow:auto;background:#fff;border:1px solid #e6edf3} </style>
+</head>
+<body>
+<div class="meta"><strong>Original file:</strong> /scroll-area.tsx</div>
+<pre><code class="language-typescript">&quot;use client&quot;;
+
+import * as React from &quot;react&quot;;
+import * as ScrollAreaPrimitive from &quot;@radix-ui/react-scroll-area@1.2.3&quot;;
+
+import { cn } from &quot;./utils&quot;;
+
+function ScrollArea({
+  className,
+  children,
+  ...props
+}: React.ComponentProps&lt;typeof ScrollAreaPrimitive.Root&gt;) {
+  return (
+    &lt;ScrollAreaPrimitive.Root
+      data-slot=&quot;scroll-area&quot;
+      className={cn(&quot;relative&quot;, className)}
+      {...props}
+    &gt;
+      &lt;ScrollAreaPrimitive.Viewport
+        data-slot=&quot;scroll-area-viewport&quot;
+        className=&quot;focus-visible:ring-ring/50 size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-[3px] focus-visible:outline-1&quot;
+      &gt;
+        {children}
+      &lt;/ScrollAreaPrimitive.Viewport&gt;
+      &lt;ScrollBar /&gt;
+      &lt;ScrollAreaPrimitive.Corner /&gt;
+    &lt;/ScrollAreaPrimitive.Root&gt;
+  );
+}
+
+function ScrollBar({
+  className,
+  orientation = &quot;vertical&quot;,
+  ...props
+}: React.ComponentProps&lt;typeof ScrollAreaPrimitive.ScrollAreaScrollbar&gt;) {
+  return (
+    &lt;ScrollAreaPrimitive.ScrollAreaScrollbar
+      data-slot=&quot;scroll-area-scrollbar&quot;
+      orientation={orientation}
+      className={cn(
+        &quot;flex touch-none p-px transition-colors select-none&quot;,
+        orientation === &quot;vertical&quot; &amp;&amp;
+          &quot;h-full w-2.5 border-l border-l-transparent&quot;,
+        orientation === &quot;horizontal&quot; &amp;&amp;
+          &quot;h-2.5 flex-col border-t border-t-transparent&quot;,
+        className,
+      )}
+      {...props}
+    &gt;
+      &lt;ScrollAreaPrimitive.ScrollAreaThumb
+        data-slot=&quot;scroll-area-thumb&quot;
+        className=&quot;bg-border relative flex-1 rounded-full&quot;
+      /&gt;
+    &lt;/ScrollAreaPrimitive.ScrollAreaScrollbar&gt;
+  );
+}
+
+export { ScrollArea, ScrollBar };
+</code></pre>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+</body>
+</html>

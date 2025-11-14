@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>/tooltip.tsx</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" rel="stylesheet"/>
+<style>body{font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; padding:20px; background:#f8fafc} .meta{margin-bottom:12px} pre{padding:16px;border-radius:8px;overflow:auto;background:#fff;border:1px solid #e6edf3} </style>
+</head>
+<body>
+<div class="meta"><strong>Original file:</strong> /tooltip.tsx</div>
+<pre><code class="language-typescript">&quot;use client&quot;;
+
+import * as React from &quot;react&quot;;
+import * as TooltipPrimitive from &quot;@radix-ui/react-tooltip@1.1.8&quot;;
+
+import { cn } from &quot;./utils&quot;;
+
+function TooltipProvider({
+  delayDuration = 0,
+  ...props
+}: React.ComponentProps&lt;typeof TooltipPrimitive.Provider&gt;) {
+  return (
+    &lt;TooltipPrimitive.Provider
+      data-slot=&quot;tooltip-provider&quot;
+      delayDuration={delayDuration}
+      {...props}
+    /&gt;
+  );
+}
+
+function Tooltip({
+  ...props
+}: React.ComponentProps&lt;typeof TooltipPrimitive.Root&gt;) {
+  return (
+    &lt;TooltipProvider&gt;
+      &lt;TooltipPrimitive.Root data-slot=&quot;tooltip&quot; {...props} /&gt;
+    &lt;/TooltipProvider&gt;
+  );
+}
+
+function TooltipTrigger({
+  ...props
+}: React.ComponentProps&lt;typeof TooltipPrimitive.Trigger&gt;) {
+  return &lt;TooltipPrimitive.Trigger data-slot=&quot;tooltip-trigger&quot; {...props} /&gt;;
+}
+
+function TooltipContent({
+  className,
+  sideOffset = 0,
+  children,
+  ...props
+}: React.ComponentProps&lt;typeof TooltipPrimitive.Content&gt;) {
+  return (
+    &lt;TooltipPrimitive.Portal&gt;
+      &lt;TooltipPrimitive.Content
+        data-slot=&quot;tooltip-content&quot;
+        sideOffset={sideOffset}
+        className={cn(
+          &quot;bg-primary text-primary-foreground animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-50 w-fit origin-(--radix-tooltip-content-transform-origin) rounded-md px-3 py-1.5 text-xs text-balance&quot;,
+          className,
+        )}
+        {...props}
+      &gt;
+        {children}
+        &lt;TooltipPrimitive.Arrow className=&quot;bg-primary fill-primary z-50 size-2.5 translate-y-[calc(-50%_-_2px)] rotate-45 rounded-[2px]&quot; /&gt;
+      &lt;/TooltipPrimitive.Content&gt;
+    &lt;/TooltipPrimitive.Portal&gt;
+  );
+}
+
+export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider };
+</code></pre>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>/table.tsx</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" rel="stylesheet"/>
+<style>body{font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; padding:20px; background:#f8fafc} .meta{margin-bottom:12px} pre{padding:16px;border-radius:8px;overflow:auto;background:#fff;border:1px solid #e6edf3} </style>
+</head>
+<body>
+<div class="meta"><strong>Original file:</strong> /table.tsx</div>
+<pre><code class="language-typescript">&quot;use client&quot;;
+
+import * as React from &quot;react&quot;;
+
+import { cn } from &quot;./utils&quot;;
+
+function Table({ className, ...props }: React.ComponentProps&lt;&quot;table&quot;&gt;) {
+  return (
+    &lt;div
+      data-slot=&quot;table-container&quot;
+      className=&quot;relative w-full overflow-x-auto&quot;
+    &gt;
+      &lt;table
+        data-slot=&quot;table&quot;
+        className={cn(&quot;w-full caption-bottom text-sm&quot;, className)}
+        {...props}
+      /&gt;
+    &lt;/div&gt;
+  );
+}
+
+function TableHeader({ className, ...props }: React.ComponentProps&lt;&quot;thead&quot;&gt;) {
+  return (
+    &lt;thead
+      data-slot=&quot;table-header&quot;
+      className={cn(&quot;[&amp;_tr]:border-b&quot;, className)}
+      {...props}
+    /&gt;
+  );
+}
+
+function TableBody({ className, ...props }: React.ComponentProps&lt;&quot;tbody&quot;&gt;) {
+  return (
+    &lt;tbody
+      data-slot=&quot;table-body&quot;
+      className={cn(&quot;[&amp;_tr:last-child]:border-0&quot;, className)}
+      {...props}
+    /&gt;
+  );
+}
+
+function TableFooter({ className, ...props }: React.ComponentProps&lt;&quot;tfoot&quot;&gt;) {
+  return (
+    &lt;tfoot
+      data-slot=&quot;table-footer&quot;
+      className={cn(
+        &quot;bg-muted/50 border-t font-medium [&amp;&gt;tr]:last:border-b-0&quot;,
+        className,
+      )}
+      {...props}
+    /&gt;
+  );
+}
+
+function TableRow({ className, ...props }: React.ComponentProps&lt;&quot;tr&quot;&gt;) {
+  return (
+    &lt;tr
+      data-slot=&quot;table-row&quot;
+      className={cn(
+        &quot;hover:bg-muted/50 data-[state=selected]:bg-muted border-b transition-colors&quot;,
+        className,
+      )}
+      {...props}
+    /&gt;
+  );
+}
+
+function TableHead({ className, ...props }: React.ComponentProps&lt;&quot;th&quot;&gt;) {
+  return (
+    &lt;th
+      data-slot=&quot;table-head&quot;
+      className={cn(
+        &quot;text-foreground h-10 px-2 text-left align-middle font-medium whitespace-nowrap [&amp;:has([role=checkbox])]:pr-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px]&quot;,
+        className,
+      )}
+      {...props}
+    /&gt;
+  );
+}
+
+function TableCell({ className, ...props }: React.ComponentProps&lt;&quot;td&quot;&gt;) {
+  return (
+    &lt;td
+      data-slot=&quot;table-cell&quot;
+      className={cn(
+        &quot;p-2 align-middle whitespace-nowrap [&amp;:has([role=checkbox])]:pr-0 [&amp;&gt;[role=checkbox]]:translate-y-[2px]&quot;,
+        className,
+      )}
+      {...props}
+    /&gt;
+  );
+}
+
+function TableCaption({
+  className,
+  ...props
+}: React.ComponentProps&lt;&quot;caption&quot;&gt;) {
+  return (
+    &lt;caption
+      data-slot=&quot;table-caption&quot;
+      className={cn(&quot;text-muted-foreground mt-4 text-sm&quot;, className)}
+      {...props}
+    /&gt;
+  );
+}
+
+export {
+  Table,
+  TableHeader,
+  TableBody,
+  TableFooter,
+  TableHead,
+  TableRow,
+  TableCell,
+  TableCaption,
+};
+</code></pre>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+</body>
+</html>

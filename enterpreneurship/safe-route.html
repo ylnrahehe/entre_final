@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Safe Routes</title>
+
+  <!-- Tailwind (CDN) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-gray-100 p-6">
+
+  <div class="max-w-3xl mx-auto space-y-4" id="app">
+    <!-- Controls card -->
+    <div class="bg-white rounded-lg shadow-md p-4">
+      <h2 class="mb-4 text-lg font-semibold">Find Safe Route</h2>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm text-gray-700 mb-2">Destination</label>
+          <div class="relative">
+            <i data-lucide="map-pin" class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400"></i>
+            <input id="destination-input"
+                   type="text"
+                   placeholder="Enter destination address"
+                   class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm text-gray-700 mb-2">Sort by</label>
+          <div class="flex gap-2">
+            <button data-sort="safety" class="sort-btn flex-1 py-2 px-4 rounded-lg transition-colors bg-blue-600 text-white">Safety</button>
+            <button data-sort="distance" class="sort-btn flex-1 py-2 px-4 rounded-lg transition-colors bg-gray-100 text-gray-700 hover:bg-gray-200">Distance</button>
+            <button data-sort="time" class="sort-btn flex-1 py-2 px-4 rounded-lg transition-colors bg-gray-100 text-gray-700 hover:bg-gray-200">Time</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Routes list -->
+    <div id="routes-list" class="space-y-3"></div>
+
+    <!-- Empty state -->
+    <div id="empty-state" class="hidden bg-white rounded-lg shadow-md p-8 text-center text-gray-500">
+      <i data-lucide="map-pin" class="w-12 h-12 mx-auto mb-3 text-gray-300"></i>
+      <p>Enter a destination to see safe route options</p>
+    </div>
+  </div>
+
+  <script>
+    // -----------------------
+    // Mock data (как в вашем TS)
+    // -----------------------
+    const mockRoutes = [
+      {
+        id: '1',
+        name: 'Mangilik el street',
+        distance: 1.2,
+        duration: 15,
+        crimeScore: 95,
+        lighting: 'excellent',
+        crowdLevel: 'high',
+        landmarks: ['The arch', 'Police Station', 'Zebra coffee 24/7'],
+      },
+      {
+        id: '2',
+        name: 'University Avenue',
+        distance: 1.5,
+        duration: 18,
+        crimeScore: 88,
+        lighting: 'good',
+        crowdLevel: 'medium',
+        landmarks: ['University Campus', 'Library', 'Coffee Shop'],
+      },
+      {
+        id: '3',
+        name: 'Botanical Garden',
+        distance: 0.9,
+        duration: 12,
+        crimeScore: 78,
+        lighting: 'fair',
+        crowdLevel: 'low',
+        landmarks: ['River Walk', 'Community Center'],
+      },
+    ];
+
+    // -----------------------
+    // State
+    // -----------------------
+    let sortBy = 'safety'; // 'safety' | 'distance' | 'time'
+    let destination = '';
+
+    // -----------------------
+    // Helpers (reuse логики из RouteCard)
+    // -----------------------
+    function getSafetyColor(score) {
+      if (score >= 90) return 'text-green-600 bg-green-50';
+      if (score >= 75) return 'text-yellow-600 bg-yellow-50';
+      return 'text-orange-600 bg-orange-50';
+    }
+    function getSafetyLabel(score) {
+      if (score >= 90) return 'Very Safe';
+      if (score >= 75) return 'Safe';
+      return 'Moderate';
+    }
+
+    // -----------------------
+    // Render one card (HTML аналог RouteCard)
+    // -----------------------
+    function renderRouteCard(route, rank) {
+      return `
+      <div class="bg-white rounded-lg shadow-md p-4 hover:shadow-lg transition-shadow">
+        <div class="flex items-start justify-between mb-3">
+          <div class="flex-1">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 text-blue-700 text-xs">
+                ${rank}
+              </span>
+              <h4 class="text-gray-900">${escapeHtml(route.name)}</h4>
+            </div>
+            <div class="flex items-center gap-4 text-sm text-gray-600 mt-2">
+              <span class="flex items-center gap-1">
+                <i data-lucide="navigation" class="w-4 h-4"></i>
+                ${route.distance} mi
+              </span>
+              <span class="flex items-center gap-1">
+                <i data-lucide="clock" class="w-4 h-4"></i>
+                ${route.duration} min
+              </span>
+            </div>
+          </div>
+          <div class="px-3 py-1 rounded-full flex items-center gap-1 ${getSafetyColor(route.crimeScore)}">
+            <i data-lucide="shield" class="w-4 h-4"></i>
+            <span class="text-sm">${getSafetyLabel(route.crimeScore)}</span>
+          </div>
+        </div>
+
+        <div class="flex gap-3 mb-3 text-xs">
+          <span class="flex items-center gap-1 text-gray-600">
+            <i data-lucide="sun" class="w-4 h-4"></i>
+            ${escapeHtml(route.lighting)}
+          </span>
+          <span class="flex items-center gap-1 text-gray-600">
+            <i data-lucide="users" class="w-4 h-4"></i>
+            ${escapeHtml(route.crowdLevel)} traffic
+          </span>
+        </div>
+
+        <div class="mb-3">
+          <p class="text-xs text-gray-500 mb-1">Nearby landmarks:</p>
+          <div class="flex flex-wrap gap-1">
+            ${route.landmarks.map(l => `<span class="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded">${escapeHtml(l)}</span>`).join('')}
+          </div>
+        </div>
+
+        <button class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg transition-colors flex items-center justify-center gap-2 start-nav-btn" data-route-id="${route.id}">
+          <span>Start Navigation</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+      `;
+    }
+
+    // simple html escape
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
+
+    // -----------------------
+    // Main render
+    // -----------------------
+    const routesListEl = document.getElementById('routes-list');
+    const emptyStateEl = document.getElementById('empty-state');
+
+    function render() {
+      // sorting logic exactly как в оригинале
+      const sorted = [...mockRoutes].sort((a, b) => {
+        if (sortBy === 'safety') return b.crimeScore - a.crimeScore;
+        if (sortBy === 'distance') return a.distance - b.distance;
+        return a.duration - b.duration;
+      });
+
+      // (опционально) можно фильтровать по destination; в оригинале destination не использовался,
+      // поэтому оставляем поведение: показываем все маршруты даже без destination.
+      // Если хотите фильтрацию — скажите, добавлю.
+
+      // render cards
+      routesListEl.innerHTML = sorted.map((r, i) => renderRouteCard(r, i + 1)).join('');
+      lucide.createIcons(); // отрисовать иконки внутри вставленного HTML
+
+      // empty state: показать, если нет маршуов или (по желанию) когда destination пуст — сохранить логику из React:
+      if (sorted.length === 0) {
+        emptyStateEl.classList.remove('hidden');
+      } else {
+        emptyStateEl.classList.add('hidden');
+      }
+
+      // attach listeners to Start Navigation buttons
+      document.querySelectorAll('.start-nav-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const id = btn.getAttribute('data-route-id');
+          const route = mockRoutes.find(r => r.id === id);
+          if (route) {
+            alert('Starting navigation for: ' + route.name + '\\n(Демо — здесь можно интегрировать навигацию)');
+          }
+        });
+      });
+    }
+
+    // -----------------------
+    // UI interactions
+    // -----------------------
+    // sort buttons
+    document.querySelectorAll('.sort-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        // update visual active state
+        document.querySelectorAll('.sort-btn').forEach(b => {
+          b.classList.remove('bg-blue-600', 'text-white');
+          b.classList.add('bg-gray-100', 'text-gray-700');
+        });
+        btn.classList.remove('bg-gray-100', 'text-gray-700');
+        btn.classList.add('bg-blue-600', 'text-white');
+
+        sortBy = btn.getAttribute('data-sort');
+        render();
+      });
+    });
+
+    // destination input (хранит значение, но не фильтрует по умолчанию как в оригинале)
+    document.getElementById('destination-input').addEventListener('input', (e) => {
+      destination = e.target.value;
+      // Если хотите: можно фильтровать routes по названию/landmark'ам при вводе.
+      // Пока — только обновляем пустое состояние, чтобы показать подсказку, как в оригинале:
+      // (показываем подсказку, когда destination пуст и нет маршрутов)
+      if (!destination && mockRoutes.length === 0) {
+        document.getElementById('empty-state').classList.remove('hidden');
+      } else {
+        document.getElementById('empty-state').classList.add('hidden');
+      }
+    });
+
+    // initial render
+    render();
+  </script>
+</body>
+</html>

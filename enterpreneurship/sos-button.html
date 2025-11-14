@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SOS Button (demo)</title>
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* Небольшая плавность для анимаций */
+    .animate-pulse-fast {
+      animation: pulse 0.9s cubic-bezier(.4,0,.6,1) infinite;
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.05); opacity: 0.8; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body class="bg-gray-50 p-6">
+
+  <div class="max-w-sm mx-auto">
+    <div id="sos-root"></div>
+  </div>
+
+  <script>
+    // State
+    let isActivated = false;
+    let countdown = null; // null or number
+    let intervalId = null;
+
+    const root = document.getElementById('sos-root');
+
+    // Render function (replaces React rendering)
+    function render() {
+      if (isActivated && countdown !== null) {
+        root.innerHTML = `
+          <div class="space-y-4">
+            <div class="bg-red-100 border-2 border-red-500 rounded-full w-48 h-48 mx-auto flex items-center justify-center">
+              <div class="text-center">
+                <i data-lucide="alert-circle" class="w-16 h-16 text-red-600 mx-auto mb-2 animate-pulse-fast"></i>
+                <div class="text-red-600 text-4xl">${countdown}</div>
+                <p class="text-red-600 text-sm mt-2">Activating...</p>
+              </div>
+            </div>
+            <button id="sos-cancel" class="w-full bg-gray-600 hover:bg-gray-700 text-white py-3 px-6 rounded-lg transition-colors">
+              Cancel
+            </button>
+          </div>
+        `;
+        lucide.createIcons();
+        document.getElementById('sos-cancel').addEventListener('click', handleCancel);
+      } else {
+        root.innerHTML = `
+          <button id="sos-press" aria-label="SOS" class="bg-red-600 hover:bg-red-700 text-white rounded-full w-48 h-48 mx-auto flex items-center justify-center shadow-xl hover:shadow-2xl transition-all active:scale-95">
+            <div class="text-center">
+              <i data-lucide="phone" class="w-16 h-16 mx-auto mb-2"></i>
+              <span class="text-2xl">SOS</span>
+            </div>
+          </button>
+        `;
+        lucide.createIcons();
+        document.getElementById('sos-press').addEventListener('click', handleSosPress);
+      }
+    }
+
+    // Handlers
+    function handleSosPress() {
+      if (isActivated) return;
+      isActivated = true;
+      countdown = 3;
+      render();
+
+      // start countdown
+      intervalId = setInterval(() => {
+        if (countdown === null) {
+          clearInterval(intervalId);
+          intervalId = null;
+          return;
+        }
+        if (countdown <= 1) {
+          clearInterval(intervalId);
+          intervalId = null;
+          // simulate activation
+          alert('SOS ACTIVATED!\n\nEmergency contacts have been notified.\nYour location has been shared.\n\n(In a real app, this would contact emergency services)');
+          // reset state
+          isActivated = false;
+          countdown = null;
+          render();
+          return;
+        }
+        countdown = countdown - 1;
+        render(); // update displayed countdown
+      }, 1000);
+    }
+
+    function handleCancel() {
+      // cancel countdown
+      isActivated = false;
+      countdown = null;
+      if (intervalId) {
+        clearInterval(intervalId);
+        intervalId = null;
+      }
+      render();
+    }
+
+    // Initial render
+    render();
+
+    // accessibility: allow Enter/Space to activate when focused
+    root.addEventListener('keydown', (e) => {
+      const target = e.target;
+      if ((e.key === 'Enter' || e.key === ' ') && target && (target.id === 'sos-press' || target.id === 'sos-cancel')) {
+        e.preventDefault();
+        target.click();
+      }
+    });
+  </script>
+</body>
+</html>
